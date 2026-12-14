@@ -75,6 +75,16 @@ public sealed class IslandSettings
     public bool AiUsageAlerts { get; set; } = true;
     public bool AiUsageCountdown { get; set; } = true;
     public bool AiPrompts { get; set; } = true;
+    /// <summary>A toast when an agent finishes (or needs you) while its terminal is not in front.</summary>
+    public bool AiFinishToast { get; set; } = true;
+    /// <summary>The finish toast says what changed (git diff --shortstat) with "Ver diff".</summary>
+    public bool AiFinishDiff { get; set; } = true;
+    /// <summary>Look for other agent CLIs among the running processes (Codex, Gemini, Ollama…).</summary>
+    public bool AiProcessScan { get; set; } = true;
+    /// <summary>Today's cost at API list prices in the IA tab.</summary>
+    public bool AiCost { get; set; } = true;
+    /// <summary>Minutes between token usage refreshes (1..120).</summary>
+    public int AiUsageIntervalMinutes { get; set; } = 10;
 
     // ---- tabs, in order
     public List<string> Tabs { get; set; } = ["home", "media", "controls", "ai", "notifications", "timers"];

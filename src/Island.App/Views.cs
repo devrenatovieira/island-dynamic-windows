@@ -135,7 +135,7 @@ static class Views
         Grid.SetColumn(texts, 1);
         body.Children.Add(texts);
 
-        var close = Ui.IconButton("", L.T("Fechar"), dismiss, 11);
+        var close = Ui.IconButton("", L.T("Fechar"), () => { dismiss(); t.OnClose?.Invoke(); }, 11);
         close.Width = close.Height = 26;
         close.VerticalAlignment = VerticalAlignment.Top;
         close.Margin = new Thickness(6, -4, -4, 0);

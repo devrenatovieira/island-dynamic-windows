@@ -21,6 +21,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Island.Core\Island.Core.csproj" />
+    <!-- shipped next to the island: Claude Code hooks call it -->
+    <ProjectReference Include="..\Island.Agent\Island.Agent.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Management" Version="11.0.1" />

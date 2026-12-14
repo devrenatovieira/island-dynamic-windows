@@ -26,6 +26,8 @@ public sealed class Toast
     /// <summary>Tab to open when the toast is clicked.</summary>
     public string? Tab { get; init; }
     public Action? OnActivate { get; init; }
+    /// <summary>Runs when the X closes the toast (not when an action does).</summary>
+    public Action? OnClose { get; init; }
     public IReadOnlyList<ToastAction> Actions { get; init; } = [];
 
     public static TimeSpan DefaultDuration(ToastKind kind) =>
