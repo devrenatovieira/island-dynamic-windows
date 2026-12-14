@@ -14,6 +14,7 @@ static class Catalog
         new HomeTab(),
         new MediaTab(),
         new ControlsTab(),
+        new NotificationsTab(),
     ];
 
     public static IReadOnlyList<IIslandService> Services() =>
@@ -22,6 +23,7 @@ static class Catalog
         new AudioService(),
         new WirelessService(),
         new SystemService(),
+        new NotificationsService(),
     ];
 
     /// <summary>Pages of "Personalizar Ilha" that belong to a feature.</summary>
@@ -29,6 +31,34 @@ static class Catalog
     {
         SettingsWindow.Pages.Add((L.T("Música"), w => MediaPage(w)));
         SettingsWindow.Pages.Add((L.T("Controles"), w => ControlsPage(w)));
+        SettingsWindow.Pages.Add((L.T("Notificações"), w => NotificationsPage(w)));
+    }
+
+    static IEnumerable<System.Windows.UIElement> NotificationsPage(SettingsWindow w)
+    {
+        yield return SettingsWindow.Header(L.T("Notificações"));
+        yield return SettingsWindow.Note(L.T("As notificações de outros apps aparecem na ilha e ficam na aba Notificações. O Windows só libera essa lista para apps com acesso a notificações; sem ele, a aba explica o que falta."));
+        yield return SettingsWindow.Switch(L.T("Notificações na ilha"), w.S.EnableNotifications, v => w.Save(s => s.EnableNotifications = v),
+            L.T("Desligado: a ilha não lê as notificações e esconde a aba"));
+        yield return SettingsWindow.Switch(L.T("Mostrar avisos na ilha"), w.S.NotificationBanners, v => w.Save(s => s.NotificationBanners = v),
+            L.T("Desligado: só ficam no histórico"));
+        yield return SettingsWindow.Switch(L.T("Não perturbe"), w.S.DoNotDisturb, v => w.Save(s => s.DoNotDisturb = v),
+            L.T("Os avisos esperam; pedidos que precisam de você continuam aparecendo"));
+        yield return SettingsWindow.SliderRow(L.T("Verificar a cada (s)"), w.S.NotificationPollSeconds, NotificationPolicy.MinPollSeconds, NotificationPolicy.MaxPollSeconds,
+            v => w.Save(s => s.NotificationPollSeconds = (int)v), L.T("Só quando o Windows não avisa sozinho das mudanças"));
+
+        yield return SettingsWindow.Header(L.T("Notificações por app"));
+        yield return SettingsWindow.Note(L.T("Silenciar: fica só no histórico. Fixar: o aviso fica na ilha até você clicar."));
+        if (w.S.NotificationSeenApps.Count == 0)
+        {
+            yield return SettingsWindow.Note(L.T("Nenhum app notificou ainda"));
+            yield break;
+        }
+        foreach (var app in w.S.NotificationSeenApps.ToList())
+        {
+            yield return SettingsWindow.Choice(app, AppRules.For(w.S.NotificationRules, app), v => w.Save(s => AppRules.Set(s.NotificationRules, app, v)),
+                (AppRule.Normal, L.T("Normal")), (AppRule.Mute, L.T("Silenciar")), (AppRule.Pin, L.T("Fixar")));
+        }
     }
 
     static IEnumerable<System.Windows.UIElement> MediaPage(SettingsWindow w)
