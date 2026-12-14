@@ -13,6 +13,7 @@ public interface IActivity
 public static class Priorities
 {
     public const int AiIdle = 5;      // just the AI icon: anything else goes first
+    public const int Download = 30;
     public const int Media = 40;
     public const int AiBusy = 45;
     public const int Timer = 50;

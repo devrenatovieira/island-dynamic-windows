@@ -55,6 +55,8 @@ public sealed class IslandSettings
     public bool EnableBluetooth { get; set; } = true;
     public bool EnableNetwork { get; set; } = true;
     public bool EnablePrivacy { get; set; } = true;
+    public bool EnableDownloads { get; set; } = true;
+    public bool DownloadFinishedToast { get; set; } = true;
     public bool EnableClipboard { get; set; } = true;
     public bool EnableTimers { get; set; } = true;
     public bool FocusModeDnd { get; set; } = true;

@@ -15,7 +15,10 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Controles: Wi-Fi (redes e senha na ilha), Bluetooth (pareados e parear novos), saída de áudio e microfone, volume, brilho, Não perturbe, modo escuro, modo de energia, ações rápidas, bloquear/suspender/sair/reiniciar/desligar | ✅ | ✅ |
 | Notificações | ✅ | ⏳ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |
-| Timers, área de transferência, downloads, reuniões | ✅ | ⏳ |
+| Timers | ✅ | ⏳ |
+| Área de transferência | ✅ | ⏳ |
+| Downloads (em andamento na ilha, aviso de concluído com Abrir e Mostrar na pasta) | ✅ | ✅ |
+| Reuniões (microfone/câmera em uso, tempo de chamada, próxima reunião da agenda) | ✅ | ⏳ |
 
 ### Limites do Windows
 
@@ -23,6 +26,7 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 - **Lista de redes Wi-Fi**: no Windows 11 24H2 e mais novos, a busca de redes exige a **Localização** ligada para apps da área de trabalho. A ilha avisa quando ela está desligada.
 - **Brilho**: funciona na tela do notebook. A maioria dos monitores externos não aceita brilho por software, e nesse caso o controle não aparece.
 - **Luz noturna**: não tem API pública, então fica de fora.
+- **Downloads**: a ilha olha só a pasta Downloads (mesmo se você a mudou de lugar). O Windows não informa o tamanho total de um download, então a ilha mostra quanto já chegou e a velocidade, sem porcentagem. Downloads salvos em outra pasta, ou por apps que não usam arquivo temporário, não aparecem.
 - **Botões de energia**: Suspender, Sair da sessão, Reiniciar e Desligar só agem num **segundo clique** em até 4 s. Um clique perdido nunca encerra a sessão.
 
 ## Requisitos

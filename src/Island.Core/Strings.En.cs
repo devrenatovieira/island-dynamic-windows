@@ -122,6 +122,20 @@ public static partial class L
         ["Adicionar ação"] = "Add action",
         ["Nova ação"] = "New action",
 
+        // downloads
+        ["Downloads"] = "Downloads",
+        ["{n} download"] = "{n} download",
+        ["{n} downloads"] = "{n} downloads",
+        ["{size} · {speed}/s"] = "{size} · {speed}/s",
+        ["Baixando {name}"] = "Downloading {name}",
+        ["Download concluído"] = "Download complete",
+        ["Abrir"] = "Open",
+        ["Mostrar na pasta"] = "Show in folder",
+        ["A ilha olha a pasta Downloads: enquanto o navegador grava o arquivo temporário (.crdownload, .part…), mostra quanto já chegou. O Windows não informa o tamanho total, então não há porcentagem."] = "The island watches your Downloads folder: while the browser writes its temporary file (.crdownload, .part…), it shows how much has arrived. Windows does not tell the total size, so there is no percentage.",
+        ["Mostrar downloads em andamento"] = "Show downloads in progress",
+        ["Avisar quando um download termina"] = "Tell me when a download finishes",
+        ["Com os botões Abrir e Mostrar na pasta"] = "With Open and Show in folder buttons",
+
         // settings window
         ["Geral"] = "General",
         ["Aparência"] = "Appearance",

@@ -22,6 +22,7 @@ static class Catalog
         new AudioService(),
         new WirelessService(),
         new SystemService(),
+        new DownloadService(),
     ];
 
     /// <summary>Pages of "Personalizar Ilha" that belong to a feature.</summary>
@@ -29,6 +30,7 @@ static class Catalog
     {
         SettingsWindow.Pages.Add((L.T("Música"), w => MediaPage(w)));
         SettingsWindow.Pages.Add((L.T("Controles"), w => ControlsPage(w)));
+        SettingsWindow.Pages.Add((L.T("Downloads"), w => DownloadsPage(w)));
     }
 
     static IEnumerable<System.Windows.UIElement> MediaPage(SettingsWindow w)
@@ -39,6 +41,15 @@ static class Catalog
         yield return SettingsWindow.Switch(L.T("Avisar quando a música muda"), w.S.TrackChangeToast, v => w.Save(s => s.TrackChangeToast = v));
         yield return SettingsWindow.Switch(L.T("Tingir a ilha com a cor da capa"), w.S.MediaTint, v => w.Save(s => s.MediaTint = v));
         yield return SettingsWindow.Switch(L.T("Brilho em volta da ilha"), w.S.MediaGlow, v => w.Save(s => s.MediaGlow = v));
+    }
+
+    static IEnumerable<System.Windows.UIElement> DownloadsPage(SettingsWindow w)
+    {
+        yield return SettingsWindow.Header(L.T("Downloads"));
+        yield return SettingsWindow.Note(L.T("A ilha olha a pasta Downloads: enquanto o navegador grava o arquivo temporário (.crdownload, .part…), mostra quanto já chegou. O Windows não informa o tamanho total, então não há porcentagem."));
+        yield return SettingsWindow.Switch(L.T("Mostrar downloads em andamento"), w.S.EnableDownloads, v => w.Save(s => s.EnableDownloads = v));
+        yield return SettingsWindow.Switch(L.T("Avisar quando um download termina"), w.S.DownloadFinishedToast, v => w.Save(s => s.DownloadFinishedToast = v),
+            L.T("Com os botões Abrir e Mostrar na pasta"));
     }
 
     static IEnumerable<System.Windows.UIElement> ControlsPage(SettingsWindow w)
