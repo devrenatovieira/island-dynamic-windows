@@ -25,6 +25,23 @@ public static partial class L
         ["Nota rápida"] = "Quick note",
         ["Escreva algo para lembrar…"] = "Write something to remember…",
 
+        // music
+        ["Música"] = "Music",
+        ["Posição da música"] = "Song position",
+        ["Aleatório"] = "Shuffle",
+        ["Anterior"] = "Previous",
+        ["Tocar ou pausar"] = "Play or pause",
+        ["Próxima"] = "Next",
+        ["Repetir"] = "Repeat",
+        ["Abrir player"] = "Open player",
+        ["Nada tocando"] = "Nothing playing",
+        ["Toque algo no Spotify, no navegador ou em outro player"] = "Play something in Spotify, a browser or another player",
+        ["Funciona com qualquer player que aparece no controle de mídia do Windows: Spotify, navegador, VLC, Media Player…"] = "Works with any player shown in the Windows media controls: Spotify, a browser, VLC, Media Player…",
+        ["Mostrar música na ilha"] = "Show music on the island",
+        ["Avisar quando a música muda"] = "Tell me when the song changes",
+        ["Tingir a ilha com a cor da capa"] = "Tint the island with the cover colour",
+        ["Brilho em volta da ilha"] = "Glow around the island",
+
         // settings window
         ["Geral"] = "General",
         ["Aparência"] = "Appearance",

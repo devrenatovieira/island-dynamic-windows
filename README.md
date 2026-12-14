@@ -11,7 +11,7 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Pílula com mola, temas, esconder em tela cheia | ✅ | ✅ |
 | Início (relógio, data, saudação, nota rápida) | ✅ | ✅ |
 | Personalizar Ilha, ícone na bandeja, iniciar com o Windows | ✅ | ✅ |
-| Música (qualquer player que o Windows mostra no controle de mídia) | ✅ | 🚧 |
+| Música (qualquer player do controle de mídia do Windows: capa, cor da capa, progresso, aleatório, repetir, troca de player) | ✅ | ✅ |
 | Controles (Wi-Fi, Bluetooth, volume, brilho, energia) | ✅ | ⏳ |
 | Notificações | ✅ | ⏳ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |

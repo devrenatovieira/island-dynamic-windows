@@ -246,3 +246,84 @@ public class FormatTests
         Assert.Matches(new Regex("^9:05"), Format.Clock(new DateTime(2026, 12, 14, 9, 5, 0), h24: false));
     }
 }
+
+public class CoverColorTests
+{
+    static byte[] Fill(int pixels, byte r, byte g, byte b, byte a = 255)
+    {
+        var px = new byte[pixels * 4];
+        for (var i = 0; i < px.Length; i += 4)
+        {
+            px[i] = b;
+            px[i + 1] = g;
+            px[i + 2] = r;
+            px[i + 3] = a;
+        }
+        return px;
+    }
+
+    [Fact]
+    public void Picks_the_colour_of_a_red_cover()
+    {
+        Assert.Equal("#e01e1e", CoverColor.Pick(Fill(16, 224, 30, 30)));
+    }
+
+    [Fact]
+    public void Lifts_a_dark_colour_so_it_shows_on_black()
+    {
+        var hex = CoverColor.Pick(Fill(16, 0, 60, 120))!;
+        Assert.Equal(200, Convert.ToInt32(hex[5..7], 16));
+    }
+
+    [Fact]
+    public void Grey_black_white_and_transparent_covers_have_no_accent()
+    {
+        Assert.Null(CoverColor.Pick(Fill(16, 128, 128, 128)));
+        Assert.Null(CoverColor.Pick(Fill(16, 5, 5, 5)));
+        Assert.Null(CoverColor.Pick(Fill(16, 250, 250, 250)));
+        Assert.Null(CoverColor.Pick(Fill(16, 255, 0, 0, a: 0)));
+        Assert.Null(CoverColor.Pick([]));
+    }
+
+    [Fact]
+    public void Colour_wins_over_a_grey_background()
+    {
+        var px = Fill(100, 120, 120, 120).Concat(Fill(10, 30, 200, 60)).ToArray();
+        Assert.Equal("#1ec83c", CoverColor.Pick(px));
+    }
+}
+
+public class MediaTests
+{
+    [Theory]
+    [InlineData("Spotify.exe", "Spotify")]
+    [InlineData("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "Spotify")]
+    [InlineData("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Media Player")]
+    [InlineData("msedge.exe", "Edge")]
+    [InlineData(@"C:\Program Files\VideoLAN\VLC\vlc.exe", "VLC")]
+    [InlineData("chrome", "Chrome")]
+    [InlineData("someplayer.exe", "Someplayer")]
+    [InlineData("", "")]
+    [InlineData(null, "")]
+    public void Player_names_read_well(string? id, string want) => Assert.Equal(want, MediaApp.DisplayName(id));
+
+    [Fact]
+    public void Position_moves_on_while_playing_and_stops_at_the_end()
+    {
+        var at = new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero);
+        var end = TimeSpan.FromMinutes(3);
+        Assert.Equal(TimeSpan.FromSeconds(70), Timeline.Position(TimeSpan.FromSeconds(60), at, at.AddSeconds(10), true, 1, end));
+        Assert.Equal(TimeSpan.FromSeconds(60), Timeline.Position(TimeSpan.FromSeconds(60), at, at.AddSeconds(10), false, 1, end));
+        Assert.Equal(TimeSpan.FromSeconds(80), Timeline.Position(TimeSpan.FromSeconds(60), at, at.AddSeconds(10), true, 2, end));
+        Assert.Equal(end, Timeline.Position(TimeSpan.FromSeconds(170), at, at.AddSeconds(60), true, 1, end));
+        Assert.Equal(TimeSpan.Zero, Timeline.Position(TimeSpan.FromSeconds(-5), at, at, false, 1, end));
+    }
+
+    [Fact]
+    public void Clock_text()
+    {
+        Assert.Equal("3:07", Timeline.Clock(TimeSpan.FromSeconds(187)));
+        Assert.Equal("0:00", Timeline.Clock(TimeSpan.FromSeconds(-3)));
+        Assert.Equal("1:02:03", Timeline.Clock(new TimeSpan(1, 2, 3)));
+    }
+}

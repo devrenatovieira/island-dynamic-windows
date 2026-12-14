@@ -46,6 +46,7 @@ public partial class App : Application
         Autostart.Sync(store.Current.StartWithWindows);
         store.Changed += s => Autostart.Sync(s.StartWithWindows);
 
+        Catalog.RegisterSettingsPages();
         var tabs = Catalog.Tabs();
         var services = Catalog.Services();
         var island = new IslandWindow(store, tabs, services, () => OpenSettings(store));
