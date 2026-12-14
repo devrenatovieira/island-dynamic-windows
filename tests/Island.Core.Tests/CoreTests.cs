@@ -183,6 +183,31 @@ public class SettingsTests
         Assert.True(File.Exists(path + ".bad"));
         dir.Delete(true);
     }
+
+    [Fact]
+    public void An_older_file_gets_the_clipboard_tab_once()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        var path = Path.Combine(dir.FullName, "settings.json");
+        File.WriteAllText(path, """{ "Tabs": ["home", "timers", "media"] }""");
+        var store = new SettingsStore(path);
+        Assert.Equal(["home", "timers", "clipboard", "media"], store.Current.Tabs);
+        Assert.Equal(IslandSettings.CurrentVersion, store.Current.Version);
+
+        // taken out by hand later: it stays out
+        store.Update(s => s.Tabs.Remove("clipboard"));
+        Assert.DoesNotContain("clipboard", new SettingsStore(path).Current.Tabs);
+        dir.Delete(true);
+    }
+
+    [Fact]
+    public void New_settings_list_the_clipboard_tab_after_timers()
+    {
+        var s = new IslandSettings();
+        s.Migrate();
+        Assert.Equal(1, s.Tabs.Count(t => t == "clipboard"));
+        Assert.Equal(s.Tabs.IndexOf("timers") + 1, s.Tabs.IndexOf("clipboard"));
+    }
 }
 
 [Collection("language")]

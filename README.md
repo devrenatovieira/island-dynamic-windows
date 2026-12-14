@@ -16,7 +16,7 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Notificações | ✅ | ⏳ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |
 | Timers | ✅ | ✅ |
-| Área de transferência | ✅ | ⏳ |
+| Área de transferência | ✅ | ✅ |
 | Downloads | ✅ | ⏳ |
 | Reuniões | ✅ | ⏳ |
 
@@ -26,6 +26,7 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 - **Lista de redes Wi-Fi**: no Windows 11 24H2 e mais novos, a busca de redes exige a **Localização** ligada para apps da área de trabalho. A ilha avisa quando ela está desligada.
 - **Brilho**: funciona na tela do notebook. A maioria dos monitores externos não aceita brilho por software, e nesse caso o controle não aparece.
 - **Luz noturna**: não tem API pública, então fica de fora.
+- **Histórico da área de transferência**: fica só na memória e ignora o que o gerenciador de senhas marca como secreto. Colar direto no app não funciona em janelas abertas como administrador (o Windows bloqueia teclas simuladas nelas); o item fica copiado e você cola com Ctrl+V.
 - **Botões de energia**: Suspender, Sair da sessão, Reiniciar e Desligar só agem num **segundo clique** em até 4 s. Um clique perdido nunca encerra a sessão.
 
 ## Requisitos

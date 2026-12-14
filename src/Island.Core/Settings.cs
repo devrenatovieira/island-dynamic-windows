@@ -65,6 +65,13 @@ public sealed class IslandSettings
     public bool TimerSound { get; set; } = true;
     /// <summary>Internal: focus turned Do not disturb on (given back if the app dies meanwhile).</summary>
     public bool FocusDndHeld { get; set; } = false;
+    /// <summary>Clipboard history: picking an item pastes it into the app you were using.</summary>
+    public bool ClipboardPasteOnSelect { get; set; } = true;
+    public bool ClipboardCopyToast { get; set; } = false;
+    public bool ClipboardImages { get; set; } = true;
+    public int ClipboardMaxItems { get; set; } = ClipHistory.DefaultMax;
+    /// <summary>Win+Alt+V opens the island on the history.</summary>
+    public bool ClipboardShortcut { get; set; } = true;
     public bool EnableSentinel { get; set; } = true;
     public bool EnableMascot { get; set; } = true;
     public string Mascot { get; set; } = "grumete";
@@ -84,7 +91,24 @@ public sealed class IslandSettings
     public bool AiPrompts { get; set; } = true;
 
     // ---- tabs, in order
-    public List<string> Tabs { get; set; } = ["home", "media", "controls", "ai", "notifications", "timers"];
+    public List<string> Tabs { get; set; } = ["home", "media", "controls", "ai", "notifications", "timers", "clipboard"];
+
+    /// <summary>Format of the file; older files are brought up to date when read. 0 = before versions.</summary>
+    public int Version { get; set; }
+
+    public const int CurrentVersion = 1;
+
+    /// <summary>Bring settings read from an older file up to date (new tabs show up once).</summary>
+    public void Migrate()
+    {
+        if (Version < 1 && !Tabs.Contains("clipboard"))
+        {
+            // right after Timers when it is there, like the default order
+            var at = Tabs.IndexOf("timers");
+            Tabs.Insert(at >= 0 ? at + 1 : Tabs.Count, "clipboard");
+        }
+        Version = CurrentVersion;
+    }
 }
 
 public sealed class SettingsStore
@@ -127,14 +151,20 @@ public sealed class SettingsStore
         try
         {
             if (File.Exists(path))
-                return JsonSerializer.Deserialize<IslandSettings>(File.ReadAllText(path), Json) ?? new();
+            {
+                var read = JsonSerializer.Deserialize<IslandSettings>(File.ReadAllText(path), Json) ?? new();
+                read.Migrate();
+                return read;
+            }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
             // a damaged file must not stop the island: keep it aside and start fresh
             try { File.Copy(path, path + ".bad", overwrite: true); } catch (IOException) { }
         }
-        return new();
+        var fresh = new IslandSettings();
+        fresh.Migrate();
+        return fresh;
     }
 
     void Save()

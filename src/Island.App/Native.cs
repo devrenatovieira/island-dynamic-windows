@@ -103,4 +103,80 @@ static partial class Native
         style = (style | (uint)add) & ~(long)(uint)remove;
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
     }
+
+    // ---- clipboard: change notifications and raw reads (no OLE, so no blocking retries on the UI thread)
+
+    public const int WM_CLIPBOARDUPDATE = 0x031D;
+    public const uint CF_UNICODETEXT = 13, CF_DIB = 8, CF_HDROP = 15;
+    public static readonly IntPtr HWND_MESSAGE = new(-3);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool AddClipboardFormatListener(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RemoveClipboardFormatListener(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
+    public static partial uint GetClipboardSequenceNumber();
+
+    [LibraryImport("user32.dll", EntryPoint = "RegisterClipboardFormatW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial uint RegisterClipboardFormat(string name);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsClipboardFormatAvailable(uint format);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool OpenClipboard(IntPtr owner);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool CloseClipboard();
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr GetClipboardData(uint format);
+
+    [LibraryImport("kernel32.dll")]
+    public static partial IntPtr GlobalLock(IntPtr mem);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GlobalUnlock(IntPtr mem);
+
+    [LibraryImport("kernel32.dll")]
+    public static partial nuint GlobalSize(IntPtr mem);
+
+    [LibraryImport("shell32.dll", EntryPoint = "DragQueryFileW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial uint DragQueryFile(IntPtr drop, uint index, [Out] char[]? file, uint size);
+
+    // ---- typing Ctrl+V into the app you came from
+
+    public const byte VK_CONTROL = 0x11, VK_V = 0x56;
+    public const uint KEYEVENTF_KEYUP = 0x0002;
+
+    [LibraryImport("user32.dll")]
+    public static partial void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsWindow(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
+    public static partial uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
+    // ---- foreground changes, to know which app to paste into
+
+    public const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    public const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+
+    [LibraryImport("user32.dll")]
+    public static unsafe partial IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr module,
+        delegate* unmanaged<IntPtr, uint, IntPtr, int, int, uint, uint, void> callback, uint processId, uint threadId, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnhookWinEvent(IntPtr hook);
 }

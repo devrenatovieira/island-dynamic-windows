@@ -15,6 +15,7 @@ static class Catalog
         new MediaTab(),
         new ControlsTab(),
         new TimerTab(),
+        new ClipboardTab(),
     ];
 
     public static IReadOnlyList<IIslandService> Services() =>
@@ -24,6 +25,7 @@ static class Catalog
         new WirelessService(),
         new SystemService(),
         new TimerService(),
+        new ClipboardService(),
     ];
 
     /// <summary>Pages of "Personalizar Ilha" that belong to a feature.</summary>
@@ -32,6 +34,7 @@ static class Catalog
         SettingsWindow.Pages.Add((L.T("Música"), w => MediaPage(w)));
         SettingsWindow.Pages.Add((L.T("Controles"), w => ControlsPage(w)));
         SettingsWindow.Pages.Add((L.T("Timers"), w => TimersPage(w)));
+        SettingsWindow.Pages.Add((L.T("Área de transferência"), w => ClipboardPage(w)));
     }
 
     static IEnumerable<System.Windows.UIElement> TimersPage(SettingsWindow w)
@@ -44,6 +47,22 @@ static class Catalog
         yield return SettingsWindow.Switch(L.T("Som ao terminar"), w.S.TimerSound, v => w.Save(s => s.TimerSound = v));
         yield return SettingsWindow.SliderRow(L.T("Foco (minutos)"), w.S.FocusMinutes, 5, 90, v => w.Save(s => s.FocusMinutes = (int)v));
         yield return SettingsWindow.SliderRow(L.T("Pausa (minutos)"), w.S.BreakMinutes, 1, 30, v => w.Save(s => s.BreakMinutes = (int)v));
+    }
+
+    static IEnumerable<System.Windows.UIElement> ClipboardPage(SettingsWindow w)
+    {
+        yield return SettingsWindow.Header(L.T("Área de transferência"));
+        yield return SettingsWindow.Note(L.T("O histórico fica só na memória: some quando a ilha fecha. Senhas que o gerenciador de senhas marca como secretas nunca entram."));
+        yield return SettingsWindow.Switch(L.T("Histórico da área de transferência"), w.S.EnableClipboard, v => w.Save(s => s.EnableClipboard = v));
+        yield return SettingsWindow.Switch(L.T("Escolher um item já cola"), w.S.ClipboardPasteOnSelect, v => w.Save(s => s.ClipboardPasteOnSelect = v),
+            L.T("Desligado: só copia, e você cola com Ctrl+V"));
+        yield return SettingsWindow.Switch(L.T("Aviso ao copiar"), w.S.ClipboardCopyToast, v => w.Save(s => s.ClipboardCopyToast = v),
+            L.T("A ilha mostra rapidamente o que foi copiado"));
+        yield return SettingsWindow.Switch(L.T("Guardar imagens"), w.S.ClipboardImages, v => w.Save(s => s.ClipboardImages = v),
+            L.F("Até {n} MB cada", ("n", ClipHistory.MaxImage / (1024 * 1024))));
+        yield return SettingsWindow.Switch(L.T("Atalho Win+Alt+V"), w.S.ClipboardShortcut, v => w.Save(s => s.ClipboardShortcut = v),
+            L.T("Abre a ilha direto no histórico"));
+        yield return SettingsWindow.SliderRow(L.T("Itens guardados"), w.S.ClipboardMaxItems, 3, 25, v => w.Save(s => s.ClipboardMaxItems = (int)v));
     }
 
     static IEnumerable<System.Windows.UIElement> MediaPage(SettingsWindow w)
