@@ -14,6 +14,7 @@ static class Catalog
         new HomeTab(),
         new MediaTab(),
         new ControlsTab(),
+        new TimerTab(),
     ];
 
     public static IReadOnlyList<IIslandService> Services() =>
@@ -22,6 +23,7 @@ static class Catalog
         new AudioService(),
         new WirelessService(),
         new SystemService(),
+        new TimerService(),
     ];
 
     /// <summary>Pages of "Personalizar Ilha" that belong to a feature.</summary>
@@ -29,6 +31,19 @@ static class Catalog
     {
         SettingsWindow.Pages.Add((L.T("Música"), w => MediaPage(w)));
         SettingsWindow.Pages.Add((L.T("Controles"), w => ControlsPage(w)));
+        SettingsWindow.Pages.Add((L.T("Timers"), w => TimersPage(w)));
+    }
+
+    static IEnumerable<System.Windows.UIElement> TimersPage(SettingsWindow w)
+    {
+        yield return SettingsWindow.Header(L.T("Timers"));
+        yield return SettingsWindow.Switch(L.T("Timers na ilha"), w.S.EnableTimers, v => w.Save(s => s.EnableTimers = v),
+            L.T("Timers, Pomodoro e cronômetro na aba Timers; o que termina primeiro aparece na ilha"));
+        yield return SettingsWindow.Switch(L.T("Foco liga o Não perturbe"), w.S.FocusModeDnd, v => w.Save(s => s.FocusModeDnd = v),
+            L.T("Enquanto o Pomodoro Foco roda; depois volta como estava"));
+        yield return SettingsWindow.Switch(L.T("Som ao terminar"), w.S.TimerSound, v => w.Save(s => s.TimerSound = v));
+        yield return SettingsWindow.SliderRow(L.T("Foco (minutos)"), w.S.FocusMinutes, 5, 90, v => w.Save(s => s.FocusMinutes = (int)v));
+        yield return SettingsWindow.SliderRow(L.T("Pausa (minutos)"), w.S.BreakMinutes, 1, 30, v => w.Save(s => s.BreakMinutes = (int)v));
     }
 
     static IEnumerable<System.Windows.UIElement> MediaPage(SettingsWindow w)

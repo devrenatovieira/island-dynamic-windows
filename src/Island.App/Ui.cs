@@ -175,3 +175,56 @@ static class Ui
         }
     }
 }
+
+/// <summary>A ring that fills clockwise from the top (timers).</summary>
+sealed class ProgressRing : Grid
+{
+    readonly System.Windows.Shapes.Path _arc;
+    readonly double _size;
+    readonly double _thickness;
+
+    public ProgressRing(double size, double thickness, Brush color, double progress = 0)
+    {
+        _size = size;
+        _thickness = thickness;
+        Width = Height = size;
+        Children.Add(new System.Windows.Shapes.Ellipse
+        {
+            Stroke = new SolidColorBrush(Color.FromArgb(0x38, 0xFF, 0xFF, 0xFF)),
+            StrokeThickness = thickness,
+        });
+        _arc = new System.Windows.Shapes.Path
+        {
+            Stroke = color,
+            StrokeThickness = thickness,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+        };
+        Children.Add(_arc);
+        SetProgress(progress);
+    }
+
+    public void SetProgress(double p)
+    {
+        p = Math.Clamp(p, 0, 1);
+        var r = (_size - _thickness) / 2;
+        var c = _size / 2;
+        if (p <= 0)
+        {
+            _arc.Data = null;
+            return;
+        }
+        if (p >= 0.9999)
+        {
+            _arc.Data = new EllipseGeometry(new Point(c, c), r, r);
+            return;
+        }
+        var angle = p * 2 * Math.PI;
+        var end = new Point(c + r * Math.Sin(angle), c - r * Math.Cos(angle));
+        var figure = new PathFigure { StartPoint = new Point(c, c - r), IsClosed = false };
+        figure.Segments.Add(new ArcSegment(end, new Size(r, r), 0, p > 0.5, SweepDirection.Clockwise, true));
+        var geo = new PathGeometry([figure]);
+        geo.Freeze();
+        _arc.Data = geo;
+    }
+}

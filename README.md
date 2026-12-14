@@ -15,7 +15,10 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Controles: Wi-Fi (redes e senha na ilha), Bluetooth (pareados e parear novos), saída de áudio e microfone, volume, brilho, Não perturbe, modo escuro, modo de energia, ações rápidas, bloquear/suspender/sair/reiniciar/desligar | ✅ | ✅ |
 | Notificações | ✅ | ⏳ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |
-| Timers, área de transferência, downloads, reuniões | ✅ | ⏳ |
+| Timers | ✅ | ✅ |
+| Área de transferência | ✅ | ⏳ |
+| Downloads | ✅ | ⏳ |
+| Reuniões | ✅ | ⏳ |
 
 ### Limites do Windows
 

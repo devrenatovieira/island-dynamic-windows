@@ -58,6 +58,13 @@ public sealed class IslandSettings
     public bool EnableClipboard { get; set; } = true;
     public bool EnableTimers { get; set; } = true;
     public bool FocusModeDnd { get; set; } = true;
+    /// <summary>Length of the last timer started, offered again next time.</summary>
+    public int TimerLastMinutes { get; set; } = 25;
+    public int FocusMinutes { get; set; } = 25;
+    public int BreakMinutes { get; set; } = 5;
+    public bool TimerSound { get; set; } = true;
+    /// <summary>Internal: focus turned Do not disturb on (given back if the app dies meanwhile).</summary>
+    public bool FocusDndHeld { get; set; } = false;
     public bool EnableSentinel { get; set; } = true;
     public bool EnableMascot { get; set; } = true;
     public string Mascot { get; set; } = "grumete";
