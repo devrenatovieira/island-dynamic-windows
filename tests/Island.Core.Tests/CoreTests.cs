@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System.Text.RegularExpressions;
+using Island.Core;
+
+namespace Island.Core.Tests;
+
+public class SpringTests
+{
+    [Fact]
+    public void Settles_on_target()
+    {
+        var s = new Spring(0, SpringParams.Normal) { Target = 100 };
+        for (var i = 0; i < 240 && !s.Settled; i++)
+            s.Step(1 / 60.0);
+        Assert.True(s.Settled);
+        Assert.Equal(100, s.Value);
+    }
+
+    [Fact]
+    public void Bouncy_spring_overshoots_then_returns()
+    {
+        var s = new Spring(0, SpringParams.Normal) { Target = 100 };
+        var max = 0.0;
+        for (var i = 0; i < 240; i++)
+        {
+            s.Step(1 / 60.0);
+            max = Math.Max(max, s.Value);
+        }
+        Assert.True(max > 100, "damping ratio < 1 must overshoot a little");
+        Assert.True(max < 120, "but not wildly");
+        Assert.Equal(100, s.Value);
+    }
+
+    [Fact]
+    public void Retarget_keeps_velocity()
+    {
+        var s = new Spring(0, SpringParams.Normal) { Target = 100 };
+        s.Step(0.05);
+        var v = s.Velocity;
+        s.Target = 200;
+        Assert.Equal(v, s.Velocity);
+    }
+
+    [Fact]
+    public void A_stalled_frame_does_not_fling()
+    {
+        var s = new Spring(0, SpringParams.Snappy) { Target = 100 };
+        s.Step(5); // the app was frozen for 5 s
+        Assert.InRange(s.Value, 0, 130);
+    }
+
+    [Fact]
+    public void Set_jumps_when_immediate()
+    {
+        var set = new SpringSet(SpringParams.Normal, ("w", 10), ("h", 10));
+        set.SetTargets(new Dictionary<string, double> { ["w"] = 50, ["h"] = 30 }, immediate: true);
+        Assert.Equal(50, set["w"]);
+        Assert.True(set.Settled);
+    }
+}
+
+public class ActivityBoardTests
+{
+    sealed record A(string Id, int Priority) : IActivity;
+
+    [Fact]
+    public void Highest_priority_leads_and_second_is_the_bubble()
+    {
+        var b = new ActivityBoard<A>();
+        b.Set(new A("media", Priorities.Media));
+        b.Set(new A("ai", Priorities.AiWaiting));
+        b.Set(new A("timer", Priorities.Timer));
+        Assert.Equal("ai", b.Top!.Id);
+        Assert.Equal("timer", b.Second!.Id);
+    }
+
+    [Fact]
+    public void Ties_keep_the_older_activity_on_the_pill()
+    {
+        var b = new ActivityBoard<A>();
+        b.Set(new A("one", 40));
+        b.Set(new A("two", 40));
+        Assert.Equal("one", b.Top!.Id);
+        b.Set(new A("one", 40)); // replacing keeps its place
+        Assert.Equal("one", b.Top!.Id);
+    }
+
+    [Fact]
+    public void Remove_raises_changed_only_when_present()
+    {
+        var b = new ActivityBoard<A>();
+        var n = 0;
+        b.Changed += () => n++;
+        b.Set(new A("x", 1));
+        Assert.True(b.Remove("x"));
+        Assert.False(b.Remove("x"));
+        Assert.Equal(2, n);
+        Assert.Null(b.Top);
+    }
+}
+
+public class ToastQueueTests
+{
+    static Toast Banner(string? id = null, bool sticky = false) => new() { Id = id, Kind = ToastKind.Banner, Title = id ?? "", Sticky = sticky };
+    static Toast Osd(string id = "volume") => new() { Id = id, Kind = ToastKind.Osd };
+
+    [Fact]
+    public void First_toast_shows_and_gets_a_default_duration()
+    {
+        var q = new ToastQueue();
+        var t = Banner("a");
+        Assert.Equal(ToastOutcome.Shown, q.Push(t, expanded: false));
+        Assert.Equal(TimeSpan.FromSeconds(4), t.Duration);
+    }
+
+    [Fact]
+    public void Same_id_updates_in_place()
+    {
+        var q = new ToastQueue();
+        q.Push(Banner("a"), false);
+        Assert.Equal(ToastOutcome.Updated, q.Push(Banner("a"), false));
+        Assert.Empty(q.Waiting);
+    }
+
+    [Fact]
+    public void Osd_replaces_osd_but_banners_queue()
+    {
+        var q = new ToastQueue();
+        q.Push(Osd("volume"), false);
+        Assert.Equal(ToastOutcome.Shown, q.Push(Osd("brightness"), false));
+        Assert.Equal("brightness", q.Current!.Id);
+        Assert.Equal(ToastOutcome.Queued, q.Push(Banner("n1"), false));
+        Assert.Equal("n1", q.Next()!.Id);
+    }
+
+    [Fact]
+    public void Open_island_drops_osd_and_queues_banners()
+    {
+        var q = new ToastQueue();
+        Assert.Equal(ToastOutcome.Dropped, q.Push(Osd(), expanded: true));
+        Assert.Equal(ToastOutcome.Queued, q.Push(Banner("b"), expanded: true));
+        Assert.Null(q.Current);
+        Assert.Equal("b", q.Next()!.Id);
+    }
+
+    [Fact]
+    public void Sticky_jumps_the_line_and_remove_withdraws()
+    {
+        var q = new ToastQueue();
+        q.Push(Banner("now"), false);
+        q.Push(Banner("later"), false);
+        q.Push(Banner("ask", sticky: true), false);
+        Assert.Equal("ask", q.Waiting[0].Id);
+        Assert.True(q.Has("later"));
+        Assert.False(q.Remove("later"));
+        Assert.False(q.Has("later"));
+        Assert.True(q.Remove("now"));
+        Assert.Null(q.Current);
+    }
+}
+
+public class SettingsTests
+{
+    [Fact]
+    public void Round_trips_and_survives_a_damaged_file()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        var path = Path.Combine(dir.FullName, "settings.json");
+        var store = new SettingsStore(path);
+        IslandSettings? seen = null;
+        store.Changed += s => seen = s;
+        store.Update(s => { s.UserName = "Ana"; s.Theme = IslandTheme.Glass; });
+        Assert.NotNull(seen);
+        var again = new SettingsStore(path);
+        Assert.Equal("Ana", again.Current.UserName);
+        Assert.Equal(IslandTheme.Glass, again.Current.Theme);
+        Assert.Contains("\"Glass\"", File.ReadAllText(path));
+
+        File.WriteAllText(path, "{ not json");
+        var fresh = new SettingsStore(path);
+        Assert.Equal("", fresh.Current.UserName);
+        Assert.True(File.Exists(path + ".bad"));
+        dir.Delete(true);
+    }
+}
+
+[Collection("language")]
+public class LTests
+{
+    [Fact]
+    public void Translates_and_falls_back()
+    {
+        L.Use(LanguageChoice.English);
+        Assert.Equal("Home", L.T("Início"));
+        Assert.Equal("não traduzido", L.T("não traduzido"));
+        Assert.Equal("Hi, Ana", L.F("Olá, {name}", ("name", "Ana")));
+        L.Use(LanguageChoice.Portuguese);
+        Assert.Equal("Início", L.T("Início"));
+    }
+
+    [Fact]
+    public void Every_english_key_is_used_in_the_source()
+    {
+        var root = FindRepoRoot();
+        var code = string.Join("\n", Directory.EnumerateFiles(Path.Combine(root, "src"), "*.*", SearchOption.AllDirectories)
+            .Where(f => (f.EndsWith(".cs") || f.EndsWith(".xaml")) && !f.EndsWith("Strings.En.cs") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Select(File.ReadAllText));
+        var unused = L.EnglishTable.Keys.Where(k => !code.Contains(Escape(k))).ToList();
+        Assert.True(unused.Count == 0, "unused translations: " + string.Join(" | ", unused));
+    }
+
+    // a key appears in C# with quotes escaped
+    static string Escape(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+
+    static string FindRepoRoot()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "IslandDynamic.slnx")))
+            d = d.Parent;
+        return d?.FullName ?? throw new InvalidOperationException("repo root not found");
+    }
+}
+
+[Collection("language")]
+public class FormatTests
+{
+    [Theory]
+    [InlineData(3 * 3600 + 15 * 60, "3h15")]
+    [InlineData(3600, "1h00")]
+    [InlineData(59 * 60 + 30, "59m")]
+    [InlineData(40, "40s")]
+    [InlineData(0, "0s")]
+    public void Countdown(int seconds, string expected) =>
+        Assert.Equal(expected, Format.Countdown(TimeSpan.FromSeconds(seconds)));
+
+    [Fact]
+    public void Duration() =>
+        Assert.Equal(("3:07", "1:02:45"), (Format.Duration(TimeSpan.FromSeconds(187)), Format.Duration(TimeSpan.FromSeconds(3765))));
+
+    [Fact]
+    public void Clock()
+    {
+        L.Use(LanguageChoice.Portuguese);
+        Assert.Equal("09:05", Format.Clock(new DateTime(2026, 12, 14, 9, 5, 0), h24: true));
+        Assert.Matches(new Regex("^9:05"), Format.Clock(new DateTime(2026, 12, 14, 9, 5, 0), h24: false));
+    }
+}

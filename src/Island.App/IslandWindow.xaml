@@ -1,0 +1,32 @@
+<Window x:Class="Island.App.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ilha Dinâmica"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Width="760" Height="600">
+    <!-- The window is a fixed transparent stage: fully transparent pixels let
+         clicks through, so only the pill (and its bubble) catch the mouse. -->
+    <Canvas x:Name="Stage">
+        <Border x:Name="Halo" IsHitTestVisible="False" Opacity="0">
+            <Border.Effect>
+                <DropShadowEffect x:Name="HaloShadow" ShadowDepth="0" BlurRadius="28" Opacity="0.9" Color="White" />
+            </Border.Effect>
+        </Border>
+        <Border x:Name="Pill" Background="Black" Cursor="Hand">
+            <Canvas x:Name="PillStage" ClipToBounds="True">
+                <ContentControl x:Name="Face" Focusable="False" />
+            </Canvas>
+        </Border>
+        <Border x:Name="Bubble" Background="Black" Width="30" Height="30" CornerRadius="15" Opacity="0" Cursor="Hand">
+            <ContentControl x:Name="BubbleFace" Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </Canvas>
+</Window>
