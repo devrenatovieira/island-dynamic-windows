@@ -252,7 +252,6 @@ public sealed class DownloadService : IIslandService
             Subtitle = Path.GetFileName(path),
             Accent = Green,
             Duration = TimeSpan.FromSeconds(8),
-            OnActivate = () => Open(path),
             Actions =
             [
                 new ToastAction(L.T("Abrir"), () => Open(path), Primary: true),
