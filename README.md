@@ -18,7 +18,7 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Timers | ✅ | ⏳ |
 | Área de transferência | ✅ | ⏳ |
 | Downloads (em andamento na ilha, aviso de concluído com Abrir e Mostrar na pasta) | ✅ | ✅ |
-| Reuniões (microfone/câmera em uso, tempo de chamada, próxima reunião da agenda) | ✅ | ⏳ |
+| Reuniões (microfone/câmera em uso, tempo de chamada, próxima reunião da agenda) | ✅ | ✅ |
 
 ### Limites do Windows
 
@@ -27,6 +27,8 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 - **Brilho**: funciona na tela do notebook. A maioria dos monitores externos não aceita brilho por software, e nesse caso o controle não aparece.
 - **Luz noturna**: não tem API pública, então fica de fora.
 - **Downloads**: a ilha olha só a pasta Downloads (mesmo se você a mudou de lugar). O Windows não informa o tamanho total de um download, então a ilha mostra quanto já chegou e a velocidade, sem porcentagem. Downloads salvos em outra pasta, ou por apps que não usam arquivo temporário, não aparecem.
+- **Microfone e câmera em uso**: a ilha lê o mesmo registro que o Windows usa em Configurações → Privacidade, então mostra o app que está com o microfone ou a câmera, sem consultar nada a cada segundo. Compartilhamento de tela não tem registro equivalente e fica de fora.
+- **Próxima reunião**: vem da agenda do Windows (Calendário e Outlook sincronizados no PC). O Windows pode negar a agenda a um app de área de trabalho sem identidade de pacote; nesse caso a próxima reunião não aparece (o motivo vai para o log) e o indicador de microfone e câmera continua funcionando. O novo Outlook guarda a agenda na nuvem e pode não aparecer aqui.
 - **Botões de energia**: Suspender, Sair da sessão, Reiniciar e Desligar só agem num **segundo clique** em até 4 s. Um clique perdido nunca encerra a sessão.
 
 ## Requisitos

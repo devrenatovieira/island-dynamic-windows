@@ -17,10 +17,12 @@ public static class Priorities
     public const int Media = 40;
     public const int AiBusy = 45;
     public const int Timer = 50;
+    public const int Meeting = 50;
     public const int AiDone = 55;
     public const int Recording = 60;
     public const int Call = 65;
     public const int AiWaiting = 70;
+    public const int MeetingNow = 75; // a minute to go: above everything
 }
 
 public sealed class ActivityBoard<T> where T : class, IActivity

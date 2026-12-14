@@ -55,6 +55,12 @@ public sealed class IslandSettings
     public bool EnableBluetooth { get; set; } = true;
     public bool EnableNetwork { get; set; } = true;
     public bool EnablePrivacy { get; set; } = true;
+    /// <summary>Call time next to the privacy dots while the microphone or the camera is in use.</summary>
+    public bool PrivacyCallTimer { get; set; } = true;
+    public bool EnableMeetings { get; set; } = true;
+    /// <summary>Minutes before a calendar event the island starts showing it (1–60).</summary>
+    public int MeetingLeadMinutes { get; set; } = 10;
+    public bool MeetingToast { get; set; } = true;
     public bool EnableDownloads { get; set; } = true;
     public bool DownloadFinishedToast { get; set; } = true;
     public bool EnableClipboard { get; set; } = true;

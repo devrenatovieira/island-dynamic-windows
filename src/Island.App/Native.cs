@@ -125,6 +125,19 @@ static partial class Native
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
     }
 
+    // ---- registry change notifications
+
+    public const uint REG_NOTIFY_CHANGE_NAME = 0x1;
+    public const uint REG_NOTIFY_CHANGE_LAST_SET = 0x4;
+
+    [LibraryImport("advapi32.dll")]
+    public static partial int RegNotifyChangeKeyValue(
+        Microsoft.Win32.SafeHandles.SafeRegistryHandle key,
+        [MarshalAs(UnmanagedType.Bool)] bool watchSubtree,
+        uint filter,
+        Microsoft.Win32.SafeHandles.SafeWaitHandle evt,
+        [MarshalAs(UnmanagedType.Bool)] bool asynchronous);
+
     public static void AddExStyle(IntPtr hwnd, int add, int remove = 0)
     {
         var style = (long)GetWindowLongPtr(hwnd, GWL_EXSTYLE);
