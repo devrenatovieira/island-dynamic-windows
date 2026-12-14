@@ -97,6 +97,47 @@ static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool UnregisterHotKey(IntPtr hWnd, int id);
 
+    // ---- known folders
+
+    static readonly Guid FOLDERID_Downloads = new("374DE290-123F-4565-9164-39C4925E467B");
+
+    [LibraryImport("shell32.dll")]
+    private static partial int SHGetKnownFolderPath(in Guid id, uint flags, IntPtr token, out IntPtr path);
+
+    [LibraryImport("ole32.dll")]
+    private static partial void CoTaskMemFree(IntPtr p);
+
+    /// <summary>The user's Downloads folder (it can be moved), else %USERPROFILE%\Downloads.</summary>
+    public static string DownloadsFolder()
+    {
+        if (SHGetKnownFolderPath(FOLDERID_Downloads, 0, IntPtr.Zero, out var p) == 0 && p != IntPtr.Zero)
+        {
+            try
+            {
+                if (Marshal.PtrToStringUni(p) is { Length: > 0 } path)
+                    return path;
+            }
+            finally
+            {
+                CoTaskMemFree(p);
+            }
+        }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+    }
+
+    // ---- registry change notifications
+
+    public const uint REG_NOTIFY_CHANGE_NAME = 0x1;
+    public const uint REG_NOTIFY_CHANGE_LAST_SET = 0x4;
+
+    [LibraryImport("advapi32.dll")]
+    public static partial int RegNotifyChangeKeyValue(
+        Microsoft.Win32.SafeHandles.SafeRegistryHandle key,
+        [MarshalAs(UnmanagedType.Bool)] bool watchSubtree,
+        uint filter,
+        Microsoft.Win32.SafeHandles.SafeWaitHandle evt,
+        [MarshalAs(UnmanagedType.Bool)] bool asynchronous);
+
     public static void AddExStyle(IntPtr hwnd, int add, int remove = 0)
     {
         var style = (long)GetWindowLongPtr(hwnd, GWL_EXSTYLE);

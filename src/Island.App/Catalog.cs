@@ -24,6 +24,9 @@ static class Catalog
         new WirelessService(),
         new SystemService(),
         new NotificationsService(),
+        new DownloadService(),
+        new PrivacyService(),
+        new MeetingService(),
     ];
 
     /// <summary>Pages of "Personalizar Ilha" that belong to a feature.</summary>
@@ -32,6 +35,8 @@ static class Catalog
         SettingsWindow.Pages.Add((L.T("Música"), w => MediaPage(w)));
         SettingsWindow.Pages.Add((L.T("Controles"), w => ControlsPage(w)));
         SettingsWindow.Pages.Add((L.T("Notificações"), w => NotificationsPage(w)));
+        SettingsWindow.Pages.Add((L.T("Downloads"), w => DownloadsPage(w)));
+        SettingsWindow.Pages.Add((L.T("Reuniões"), w => MeetingsPage(w)));
     }
 
     static IEnumerable<System.Windows.UIElement> NotificationsPage(SettingsWindow w)
@@ -69,6 +74,29 @@ static class Catalog
         yield return SettingsWindow.Switch(L.T("Avisar quando a música muda"), w.S.TrackChangeToast, v => w.Save(s => s.TrackChangeToast = v));
         yield return SettingsWindow.Switch(L.T("Tingir a ilha com a cor da capa"), w.S.MediaTint, v => w.Save(s => s.MediaTint = v));
         yield return SettingsWindow.Switch(L.T("Brilho em volta da ilha"), w.S.MediaGlow, v => w.Save(s => s.MediaGlow = v));
+    }
+
+    static IEnumerable<System.Windows.UIElement> DownloadsPage(SettingsWindow w)
+    {
+        yield return SettingsWindow.Header(L.T("Downloads"));
+        yield return SettingsWindow.Note(L.T("A ilha olha a pasta Downloads: enquanto o navegador grava o arquivo temporário (.crdownload, .part…), mostra quanto já chegou. O Windows não informa o tamanho total, então não há porcentagem."));
+        yield return SettingsWindow.Switch(L.T("Mostrar downloads em andamento"), w.S.EnableDownloads, v => w.Save(s => s.EnableDownloads = v));
+        yield return SettingsWindow.Switch(L.T("Avisar quando um download termina"), w.S.DownloadFinishedToast, v => w.Save(s => s.DownloadFinishedToast = v),
+            L.T("Com os botões Abrir e Mostrar na pasta"));
+    }
+
+    static IEnumerable<System.Windows.UIElement> MeetingsPage(SettingsWindow w)
+    {
+        yield return SettingsWindow.Header(L.T("Reuniões"));
+        yield return SettingsWindow.Note(L.T("A ilha mostra quando um app usa o microfone ou a câmera, com o nome do app: o mesmo registro que o Windows mostra em Configurações → Privacidade."));
+        yield return SettingsWindow.Switch(L.T("Mostrar microfone e câmera em uso"), w.S.EnablePrivacy, v => w.Save(s => s.EnablePrivacy = v));
+        yield return SettingsWindow.Switch(L.T("Tempo de chamada ao lado do indicador"), w.S.PrivacyCallTimer, v => w.Save(s => s.PrivacyCallTimer = v));
+        yield return SettingsWindow.Header(L.T("Próxima reunião"));
+        yield return SettingsWindow.Note(L.T("Lê a agenda do Windows (Calendário e Outlook sincronizados neste PC). Se o Windows não liberar a agenda para a ilha, só o microfone e a câmera funcionam."));
+        yield return SettingsWindow.Switch(L.T("Mostrar a próxima reunião da agenda"), w.S.EnableMeetings, v => w.Save(s => s.EnableMeetings = v));
+        yield return SettingsWindow.SliderRow(L.T("Minutos antes da reunião"), w.S.MeetingLeadMinutes, 1, 60, v => w.Save(s => s.MeetingLeadMinutes = (int)v));
+        yield return SettingsWindow.Switch(L.T("Avisar 1 minuto antes"), w.S.MeetingToast, v => w.Save(s => s.MeetingToast = v),
+            L.T("Com o botão Entrar quando o evento tem link de Meet, Teams ou Zoom"));
     }
 
     static IEnumerable<System.Windows.UIElement> ControlsPage(SettingsWindow w)

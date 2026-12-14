@@ -27,6 +27,22 @@ public static class Format
         return d.TotalHours >= 1 ? $"{(int)d.TotalHours}:{d.Minutes:00}:{d.Seconds:00}" : $"{(int)d.TotalMinutes}:{d.Seconds:00}";
     }
 
+    /// <summary>File size: "820 B", "12,3 MB" / "12.3 MB", "1,4 GB".</summary>
+    public static string Bytes(long n)
+    {
+        if (n < 1024)
+            return $"{Math.Max(0, n)} B";
+        string[] units = ["KB", "MB", "GB", "TB"];
+        var v = n / 1024.0;
+        var i = 0;
+        while (v >= 1024 && i < units.Length - 1)
+        {
+            v /= 1024;
+            i++;
+        }
+        return (v >= 100 ? v.ToString("0", L.Culture) : v.ToString("0.0", L.Culture)) + " " + units[i];
+    }
+
     /// <summary>Time left in words for a countdown badge: "3h15", "59m", "40s".</summary>
     public static string Countdown(TimeSpan d)
     {

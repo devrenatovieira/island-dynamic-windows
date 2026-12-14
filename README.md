@@ -15,7 +15,10 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Controles: Wi-Fi (redes e senha na ilha), Bluetooth (pareados e parear novos), saída de áudio e microfone, volume, brilho, Não perturbe, modo escuro, modo de energia, ações rápidas, bloquear/suspender/sair/reiniciar/desligar | ✅ | ✅ |
 | Notificações (banners de outros apps, histórico, Não perturbe, regras por app: normal, silenciar, fixar) | ✅ | ✅ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |
-| Timers, área de transferência, downloads, reuniões | ✅ | ⏳ |
+| Timers | ✅ | ⏳ |
+| Área de transferência | ✅ | ⏳ |
+| Downloads (em andamento na ilha, aviso de concluído com Abrir e Mostrar na pasta) | ✅ | ✅ |
+| Reuniões (microfone/câmera em uso, tempo de chamada, próxima reunião da agenda) | ✅ | ✅ |
 
 ### Limites do Windows
 
@@ -26,6 +29,9 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 - **Notificações de outros apps**: o Windows só entrega a lista de notificações (`UserNotificationListener`) a apps com **identidade de pacote** (MSIX, com a capacidade `userNotificationListener`) e com **acesso a notificações** liberado em Configurações → Privacidade e segurança → Notificações. Rodando sem pacote, a aba Notificações explica o que falta e o resto da ilha segue normal; os avisos da própria ilha não dependem disso.
 - **Abrir ou responder uma notificação**: o Windows não deixa outro app acionar a notificação nem seus botões. A ilha mostra, guarda no histórico e permite dispensar (some também da central do Windows).
 - **Notificações relâmpago**: quando o Windows não avisa das mudanças, a ilha lê a lista a cada 3 s (ajustável, mínimo 2 s). Uma notificação que aparece e some nesse intervalo pode passar batido.
+- **Downloads**: a ilha olha só a pasta Downloads (mesmo se você a mudou de lugar). O Windows não informa o tamanho total de um download, então a ilha mostra quanto já chegou e a velocidade, sem porcentagem. Downloads salvos em outra pasta, ou por apps que não usam arquivo temporário, não aparecem.
+- **Microfone e câmera em uso**: a ilha lê o mesmo registro que o Windows usa em Configurações → Privacidade, então mostra o app que está com o microfone ou a câmera, sem consultar nada a cada segundo. Compartilhamento de tela não tem registro equivalente e fica de fora.
+- **Próxima reunião**: vem da agenda do Windows (Calendário e Outlook sincronizados no PC). O Windows pode negar a agenda a um app de área de trabalho sem identidade de pacote; nesse caso a próxima reunião não aparece (o motivo vai para o log) e o indicador de microfone e câmera continua funcionando. O novo Outlook guarda a agenda na nuvem e pode não aparecer aqui.
 - **Botões de energia**: Suspender, Sair da sessão, Reiniciar e Desligar só agem num **segundo clique** em até 4 s. Um clique perdido nunca encerra a sessão.
 
 ## Requisitos
