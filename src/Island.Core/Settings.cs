@@ -46,6 +46,12 @@ public sealed class IslandSettings
     public bool EnableOsd { get; set; } = true;
     public bool EnableNotifications { get; set; } = true;
     public Dictionary<string, string> NotificationRules { get; set; } = new(); // app → normal|mute|pin
+    /// <summary>Other apps' notifications pop up as banners on the island; off = history only.</summary>
+    public bool NotificationBanners { get; set; } = true;
+    /// <summary>How often Windows' notification list is read when it cannot push changes (2–60 s).</summary>
+    public int NotificationPollSeconds { get; set; } = 3;
+    /// <summary>Apps that ever notified, newest first: the per-app rules list.</summary>
+    public List<string> NotificationSeenApps { get; set; } = new();
 
     // ---- activities
     public bool EnableMedia { get; set; } = true;

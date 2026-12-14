@@ -13,7 +13,7 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Personalizar Ilha, ícone na bandeja, iniciar com o Windows | ✅ | ✅ |
 | Música (qualquer player do controle de mídia do Windows: capa, cor da capa, progresso, aleatório, repetir, troca de player) | ✅ | ✅ |
 | Controles: Wi-Fi (redes e senha na ilha), Bluetooth (pareados e parear novos), saída de áudio e microfone, volume, brilho, Não perturbe, modo escuro, modo de energia, ações rápidas, bloquear/suspender/sair/reiniciar/desligar | ✅ | ✅ |
-| Notificações | ✅ | ⏳ |
+| Notificações (banners de outros apps, histórico, Não perturbe, regras por app: normal, silenciar, fixar) | ✅ | ✅ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |
 | Timers, área de transferência, downloads, reuniões | ✅ | ⏳ |
 
@@ -23,6 +23,9 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 - **Lista de redes Wi-Fi**: no Windows 11 24H2 e mais novos, a busca de redes exige a **Localização** ligada para apps da área de trabalho. A ilha avisa quando ela está desligada.
 - **Brilho**: funciona na tela do notebook. A maioria dos monitores externos não aceita brilho por software, e nesse caso o controle não aparece.
 - **Luz noturna**: não tem API pública, então fica de fora.
+- **Notificações de outros apps**: o Windows só entrega a lista de notificações (`UserNotificationListener`) a apps com **identidade de pacote** (MSIX, com a capacidade `userNotificationListener`) e com **acesso a notificações** liberado em Configurações → Privacidade e segurança → Notificações. Rodando sem pacote, a aba Notificações explica o que falta e o resto da ilha segue normal; os avisos da própria ilha não dependem disso.
+- **Abrir ou responder uma notificação**: o Windows não deixa outro app acionar a notificação nem seus botões. A ilha mostra, guarda no histórico e permite dispensar (some também da central do Windows).
+- **Notificações relâmpago**: quando o Windows não avisa das mudanças, a ilha lê a lista a cada 3 s (ajustável, mínimo 2 s). Uma notificação que aparece e some nesse intervalo pode passar batido.
 - **Botões de energia**: Suspender, Sair da sessão, Reiniciar e Desligar só agem num **segundo clique** em até 4 s. Um clique perdido nunca encerra a sessão.
 
 ## Requisitos
