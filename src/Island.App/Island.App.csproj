@@ -22,4 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Island.Core\Island.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="11.0.1" />
+  </ItemGroup>
 </Project>

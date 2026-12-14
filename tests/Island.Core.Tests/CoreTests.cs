@@ -327,3 +327,56 @@ public class MediaTests
         Assert.Equal("1:02:03", Timeline.Clock(new TimeSpan(1, 2, 3)));
     }
 }
+
+public class ControlsTests
+{
+    static readonly DateTimeOffset T0 = new(2026, 12, 14, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Power_actions_need_a_second_click_in_time()
+    {
+        var gate = new ConfirmGate(TimeSpan.FromSeconds(4));
+        Assert.False(gate.Press("shutdown", T0));
+        Assert.Equal("shutdown", gate.Armed(T0.AddSeconds(1)));
+        Assert.True(gate.Press("shutdown", T0.AddSeconds(2)));
+        Assert.Null(gate.Armed(T0.AddSeconds(2)));
+    }
+
+    [Fact]
+    public void A_late_or_different_second_click_only_arms_again()
+    {
+        var gate = new ConfirmGate(TimeSpan.FromSeconds(4));
+        Assert.False(gate.Press("logout", T0));
+        Assert.False(gate.Press("logout", T0.AddSeconds(5)));   // too late: armed again
+        Assert.False(gate.Press("restart", T0.AddSeconds(6)));  // another button: arms that one
+        Assert.Equal("restart", gate.Armed(T0.AddSeconds(6)));
+        gate.Reset();
+        Assert.Null(gate.Armed(T0.AddSeconds(6)));
+    }
+
+    [Fact]
+    public void Power_modes_round_trip_and_cycle()
+    {
+        foreach (var m in Enum.GetValues<PowerMode>())
+            Assert.Equal(m, PowerModes.FromId(PowerModes.ToId(m)));
+        Assert.Equal(PowerMode.Balanced, PowerModes.FromId(Guid.NewGuid()));
+        Assert.Equal(PowerMode.Performance, PowerModes.Next(PowerMode.Balanced));
+        Assert.Equal(PowerMode.Efficiency, PowerModes.Next(PowerMode.Performance));
+    }
+
+    [Theory]
+    [InlineData("1234567", false)]
+    [InlineData("12345678", true)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Wifi_password_length(string? p, bool ok) => Assert.Equal(ok, WifiRules.ValidPassword(p));
+
+    [Fact]
+    public void Wifi_password_limits()
+    {
+        Assert.True(WifiRules.ValidPassword(new string('a', 63)));
+        Assert.True(WifiRules.ValidPassword(new string('a', 64)));   // 64 hex digits = raw key
+        Assert.False(WifiRules.ValidPassword(new string('z', 64)));
+        Assert.False(WifiRules.ValidPassword(new string('a', 65)));
+    }
+}

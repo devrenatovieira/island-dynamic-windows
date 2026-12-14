@@ -96,6 +96,9 @@ public partial class IslandWindow : Window, IIslandHost
 
     public void Toast(Toast toast) => OnUi(() =>
     {
+        // Do not disturb: banners stay quiet; a sticky request (an agent waiting for you) still shows
+        if (Settings.DoNotDisturb && toast.Kind == ToastKind.Banner && !toast.Sticky)
+            return;
         switch (_toasts.Push(toast, _expanded))
         {
             case ToastOutcome.Shown:

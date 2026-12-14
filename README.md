@@ -12,10 +12,18 @@ A versão Windows da [Ilha Dinâmica para Linux](https://github.com/devrenatovie
 | Início (relógio, data, saudação, nota rápida) | ✅ | ✅ |
 | Personalizar Ilha, ícone na bandeja, iniciar com o Windows | ✅ | ✅ |
 | Música (qualquer player do controle de mídia do Windows: capa, cor da capa, progresso, aleatório, repetir, troca de player) | ✅ | ✅ |
-| Controles (Wi-Fi, Bluetooth, volume, brilho, energia) | ✅ | ⏳ |
+| Controles: Wi-Fi (redes e senha na ilha), Bluetooth (pareados e parear novos), saída de áudio e microfone, volume, brilho, Não perturbe, modo escuro, modo de energia, ações rápidas, bloquear/suspender/sair/reiniciar/desligar | ✅ | ✅ |
 | Notificações | ✅ | ⏳ |
 | IA (Claude Code, Codex: sessões e limites) | ✅ | ⏳ |
 | Timers, área de transferência, downloads, reuniões | ✅ | ⏳ |
+
+### Limites do Windows
+
+- **Conectar um fone Bluetooth já pareado**: o Windows não oferece uma API pública para isso. A ilha mostra o estado e abre a página de Bluetooth das Configurações.
+- **Lista de redes Wi-Fi**: no Windows 11 24H2 e mais novos, a busca de redes exige a **Localização** ligada para apps da área de trabalho. A ilha avisa quando ela está desligada.
+- **Brilho**: funciona na tela do notebook. A maioria dos monitores externos não aceita brilho por software, e nesse caso o controle não aparece.
+- **Luz noturna**: não tem API pública, então fica de fora.
+- **Botões de energia**: Suspender, Sair da sessão, Reiniciar e Desligar só agem num **segundo clique** em até 4 s. Um clique perdido nunca encerra a sessão.
 
 ## Requisitos
 

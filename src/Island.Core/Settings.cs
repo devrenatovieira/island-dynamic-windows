@@ -62,6 +62,10 @@ public sealed class IslandSettings
     public bool EnableMascot { get; set; } = true;
     public string Mascot { get; set; } = "grumete";
     public List<QuickAction> QuickActions { get; set; } = new();
+    /// <summary>The island's own Do not disturb: banners wait, sticky requests still show.</summary>
+    public bool DoNotDisturb { get; set; } = false;
+    /// <summary>"Sair" (sign out) next to Suspend, Restart and Shut down.</summary>
+    public bool ShowLogout { get; set; } = true;
     public string Note { get; set; } = "";
 
     // ---- AI
